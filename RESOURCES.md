@@ -2,8 +2,8 @@
 
 > **这是字典，不是课程表。** 不按顺序读、不要求「学完」、不打卡。
 > 只在三种场景打开：① 阶段开始看该会什么（考纲）；② 写代码时查 API（字典）；③ 某个概念卡住（理论补丁）。
-> 规则：单次 ≤15 分钟；读完当次在代码里用一次；同一问题查两个来源仍不懂 → 记卡点，换任务。
-> 阅读约 31-47 小时，动手约 76-92 小时，阶段 1-6 合计约 107-139 小时（中位约 126h）；加可选阶段 7 和缓冲到 140 小时+。
+> 规则：以 `CLAUDE.md` v2 为准——文档当字典按需查，读完尽量在代码里用一次；遇到通用底层原理允许随时停下来深挖 15–20 分钟并沉淀为 Anki 原理卡。
+> 2026-12-14 瘦身校准后，剩余 2–6 阶段合计约 55–65 小时（已砍掉 3b Label Studio）。
 
 ---
 
@@ -13,8 +13,8 @@
 |---|---|---|---|---|
 | 1 Python | Python 官方教程相关章节 + OpenCV 摄像头页 | 3-4.5h | 5-6h | `capture.py` |
 | 2 OpenCV | OpenCV Python tutorials + NumPy 速查 | 4-5.5h | 8-10h | 10 行区域数对照表 + 对比图（可选） |
-| 3a 采集 | 自写 `DATA.md` + 打光常识 + MVTec 缺陷定义 | 2.5-4.5h | 15-19h | 原图 + manifest |
-| 3b 标注 | Label Studio / Roboflow quickstart | 3-5h | 9-11h | 标注数据集 v1 |
+| 3a 采集 | 自写 `DATA.md` + 曝光检查脚本 | 0.5h | 4-6h | 原图 + `manifest.csv` |
+| 3b 划分 | Python `csv`/`pathlib`/`shutil`（已砍 Label Studio） | 0.5h | 1-1.5h | `normal/` `normal_test/` `abnormal/` + 零重叠断言 |
 | 4 模型 | Anomalib quickstart + Folder 数据集 + metrics | 7-11h | 23-26h | 基线 + PatchCore + AUROC/F1 |
 | 5 服务化 | FastAPI 中文教程三页 + sqlite3 文档 | 6.5-9h | 9-11h | API + 数据库 + `/docs` 截图 |
 | 6 指标 | sklearn metrics + ML Yearning 错误分析章 | 4.5-7h | 7-9h | `reports/metrics.md` + 讲述稿 |
@@ -58,15 +58,13 @@
 
 ---
 
-## 阶段 3b｜标注
+## 阶段 3b｜脚本化划分（v2 已砍掉 Label Studio / CVAT）
 
 | 资源 | 类型/语言 | 用途 | 只读哪些 / 跳过哪些 | 投入 |
 |---|---|---|---|---|
-| Label Studio 官方文档（labelstud.io/guide/） | 官方文档｜英文界面 | 考纲 + 操作 | Install、建项目、Labeling Setup（图像分类）、Import、Export | 2-3h |
-| Roboflow 官方文档（docs.roboflow.com） | 官方文档｜英文 | 对照 | 上传、标注、数据集版本、导出。只用免费额度 | 1-2h |
-| CVAT（备选） | 官方文档｜英文 | 备选 | 只在 Label Studio 装不上时替换，**不两个都学** | 0 |
+| Python 标准库 `csv` / `pathlib` / `shutil` | 官方文档｜中文 | 字典 | 按 `label_id` 分组切分、拷贝导出 Folder 目录、写零重叠 `assert` | 0.5h |
 
-**边界**：v1 只做图像级标签（normal / abnormal + 缺陷类型），导出 `normal/`、`normal_test/`、`abnormal/` 三个目录 + CSV；**不画框、不导 YOLO/COCO、不做分割**。框和 YOLO 是 v2。
+**边界**：v1 只做图像级二分类（正常/异常 + 缺陷类型记在 CSV），实物卡片编号 `N001–N092` 物理上已分类明确，直接由 `manifest.csv` 经 Python 脚本切分即可，**不装 Label Studio / Roboflow / CVAT，不画框、不导 YOLO/COCO**。框和 YOLO 留 v2。
 
 ---
 
@@ -148,7 +146,6 @@
 | Windows 中文路径 | `cv2.imread` 返回 `None`，不报错 | 目录名用英文；必须中文时用 `np.fromfile` + `cv2.imdecode` |
 | 摄像头被占用 | `isOpened()` 为 True 但读到黑屏 | 关掉其他占用程序；可试 `cv2.CAP_DSHOW` |
 | SQLite 多进程写 | `database is locked` | demo 用单 worker；写库加 try/except 和超时 |
-| Label Studio 导出压缩 | 导出图被缩放/压缩，指标偏低 | 评估尽量用原图；导出时选原始质量 |
 | NumPy 2.x | 旧代码的 `np.float_` 等别名被移除 | 跟当前文档，不抄 2020 年前博客 |
 
 ---
